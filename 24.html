@@ -425,11 +425,12 @@ print(f"平均 BERTScore F1: {F1.mean():.3f}")</code></pre>
 
         <p>建议在微调数据中混入 10%-20% 的通用对话数据，保持模型的通用能力。同时用下面的测试集检查通用能力保留情况：</p>
 
-        <table>
+        <table aria-label="通用能力保留检查清单">
+            <caption>通用能力保留检查清单（教学示意）</caption>
             <tr>
-                <th>测试维度</th>
-                <th>测试样例</th>
-                <th>预期行为</th>
+                <th scope="col">测试维度</th>
+                <th scope="col">测试样例</th>
+                <th scope="col">预期行为</th>
             </tr>
             <tr>
                 <td>基础问答</td>

@@ -299,7 +299,7 @@ trainer.train()
 model.save_pretrained("./deepseek-law-lora")</code></pre>
 
         <div class="warning">
-            <strong>常见坑：</strong>我第一次跑 QLoRA 时遇到了 loss 不下降的问题。排查了半天，发现是 <code>bnb_4bit_compute_dtype</code> 设成了 <code>torch.float32</code>，导致 4-bit 权重在反量化时精度丢失太大。改成 <code>bfloat16</code> 后问题解决。另外，LoRA 的 <code>r</code> 值不是越大越好——在我测试的法律合同数据集上，r=8 的效果反而比 r=32 好，更小的秩起到了正则化的作用。
+            <strong>常见坑：</strong>QLoRA 训练时 loss 不下降，先查 <code>bnb_4bit_compute_dtype</code>。如果误设成 <code>torch.float32</code>，4-bit 权重反量化时精度匹配不上，容易训不起来；通常保持 <code>bfloat16</code>（或与模型原生精度一致）更稳。另一个常见误区是以为 <code>r</code> 越大越好——秩越大拟合能力越强，但也越容易在小数据集上过拟合，更小的秩反而起到正则化作用（各论文的消融实验均支持这一点，具体取值应以你自己的验证集为准）。
         </div>
 
         <h2>24.4 对话数据构建</h2>

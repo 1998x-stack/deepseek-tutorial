@@ -57,16 +57,17 @@
 
         <p>微调的第一个选择题：<strong>全参更新还是参数高效微调？</strong></p>
 
-        <p>全量微调（Full Fine-tuning）更新模型的所有参数。效果最好，但成本也最高——微调一个 7B 模型需要至少 4 张 A100（80GB），32B 模型需要 16 张 A100，671B 模型基本是国家级实验室的预算了。</p>
+        <p>全量微调（Full Fine-tuning）更新模型的所有参数。效果最好，但成本也最高——训练时要同时容纳参数、梯度、优化器状态和激活值，7B 量级大约需要 120 GB 显存（相当于 2 张 80GB 卡），32B 量级大约需要 520 GB（相当于 7～8 张 80GB 卡），671B 模型基本是国家级实验室的预算了。<strong>以上显存均为量级估算（教学示意）</strong>，实际值随序列长度、批次大小、是否开启梯度检查点与 ZeRO 分片而变化。</p>
 
         <p>参数高效微调（PEFT, Parameter-Efficient Fine-Tuning）只更新极少量新增参数，冻结原始模型的大部分权重。成本可以降低 90% 以上，效果在很多场景下接近全量微调。</p>
 
-        <table>
+        <table aria-label="全量微调、LoRA、QLoRA 的对比">
+            <caption>全量微调、LoRA、QLoRA 对比（显存与速度为量级估算，<strong>教学示意</strong>）</caption>
             <tr>
-                <th>对比维度</th>
-                <th>全量微调</th>
-                <th>LoRA</th>
-                <th>QLoRA</th>
+                <th scope="col">对比维度</th>
+                <th scope="col">全量微调</th>
+                <th scope="col">LoRA</th>
+                <th scope="col">QLoRA</th>
             </tr>
             <tr>
                 <td>训练参数量</td>
@@ -76,20 +77,20 @@
             </tr>
             <tr>
                 <td>7B 模型所需显存</td>
-                <td>~120 GB (4×A100)</td>
-                <td>~16 GB (单卡)</td>
-                <td>~8 GB (单卡)</td>
+                <td>~120 GB（约 2×80GB）</td>
+                <td>~16 GB（单卡）</td>
+                <td>~8 GB（单卡）</td>
             </tr>
             <tr>
                 <td>32B 模型所需显存</td>
-                <td>~520 GB (8×A100)</td>
-                <td>~64 GB (2×A100)</td>
-                <td>~24 GB (1×4090)</td>
+                <td>~520 GB（约 7×80GB）</td>
+                <td>~64 GB（约 1×80GB）</td>
+                <td>~24 GB（1×4090）</td>
             </tr>
             <tr>
                 <td>训练速度</td>
                 <td>慢</td>
-                <td>快 3-5x</td>
+                <td>快数倍</td>
                 <td>中等</td>
             </tr>
             <tr>
@@ -208,8 +209,8 @@ lora_config = LoraConfig(
 model = get_peft_model(model, lora_config)
 print(f"可训练参数: {model.num_parameters(only_trainable=True):,}")
 print(f"总参数量: {model.num_parameters():,}")
-# 输出：可训练参数约 800 万，总参数量约 70 亿
-# 训练参数量只有总量的 ~0.1%</code></pre>
+# 量级估算（未在本仓运行）：上述 target_modules + r=16 下，可训练参数在千万量级，
+# 总参数量约 70 亿，占比约 0.1%–1%（具体值以实际打印为准）</code></pre>
 
         <h2>24.3 QLoRA</h2>
 
@@ -221,7 +222,7 @@ print(f"总参数量: {model.num_parameters():,}")
             <li><strong>分页优化器（Paged Optimizer）</strong>——利用 CPU 内存做优化器状态 offload，避免 OOM</li>
         </ul>
 
-        <p>这三招合在一起，让 QLoRA 能在<strong>单张 RTX 4090 上微调 32B 模型</strong>，这在一年前几乎是不可想象的。下面是完整的实操代码：</p>
+        <p>这三招合在一起，把微调 32B 量级模型的门槛降到单张消费级显卡的量级（教学示意）。作为参照，QLoRA 原文演示的是在单张 48GB 显卡上微调 65B 模型（引自 <a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a>，未在本仓重算）。下面是完整的实操代码：</p>
 
         <pre style="overflow-x:auto"><code>from transformers import (
     AutoModelForCausalLM, AutoTokenizer,
